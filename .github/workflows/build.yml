@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,7 +15,6 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: unzip PlayBox.zip && cd PlayBox && gradle assembleDebug
-      - uses: actions/upload-artifact@v5
-        with:
-          name: PlayBox-apk
-          path: PlayBox/app/build/outputs/apk/debug/app-debug.apk
+      - run: gh release create v${{ github.run_number }} PlayBox/app/build/outputs/apk/debug/app-debug.apk --title PlayBox --notes APK
+        env:
+          GH_TOKEN: ${{ github.token }}
